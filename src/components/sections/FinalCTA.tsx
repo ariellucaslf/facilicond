@@ -1,6 +1,6 @@
 import { ArrowRight, Mail } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
-import { CONTACT_EMAIL, PRICING, WEB_URL } from "@/lib/content";
+import { CONTACT_EMAIL, getSignupCheckoutUrl } from "@/lib/content";
 
 export function FinalCTA() {
   return (
@@ -20,17 +20,17 @@ export function FinalCTA() {
                 PDF.
               </h2>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 md:text-lg">
-                Importe a planilha de unidades, dispare os convites únicos e teste
-                por {PRICING.trialDays} dias com portaria, equipe e moradores.
+                Cadastre o condomínio online, conclua o pagamento via PIX, Boleto ou
+                Cartão à vista e libere o painel automaticamente com 30 dias completos.
               </p>
             </div>
 
             <div className="flex flex-col gap-3 lg:items-end">
               <a
-                href={WEB_URL}
+                href={getSignupCheckoutUrl()}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-7 py-4 text-base font-semibold text-navy transition-transform duration-200 hover:-translate-y-0.5 sm:w-auto"
               >
-                Começar {PRICING.trialDays} dias grátis
+                Contratar agora
                 <ArrowRight className="size-4" />
               </a>
               <a
