@@ -47,7 +47,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FaciliCond — Gestão condominial conectada de ponta a ponta",
     description:
-      "Do recebimento na portaria à prestação de contas: painel do síndico, portal do morador, totem e equipe no mesmo sistema. A partir de R$ 109,99/mês com 7 dias grátis.",
+      "Do recebimento na portaria à prestação de contas: painel do síndico, portal do morador, totem e equipe no mesmo sistema. A partir de R$ 109,99/mês até 44 unidades.",
     locale: "pt_BR",
     type: "website",
   },
