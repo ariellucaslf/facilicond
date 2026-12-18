@@ -1,5 +1,5 @@
 import { Logo } from "@/components/ui/Logo";
-import { CONTACT_EMAIL, WEB_URL } from "@/lib/content";
+import { CONTACT_EMAIL, getSignupCheckoutUrl, WEB_URL } from "@/lib/content";
 
 export function Footer() {
   return (
@@ -90,9 +90,9 @@ export function Footer() {
                 <li>
                   <a
                     className="transition-colors hover:text-white"
-                    href={WEB_URL}
+                    href={getSignupCheckoutUrl()}
                   >
-                    Painel Web
+                    Contratar agora
                   </a>
                 </li>
               </ul>
