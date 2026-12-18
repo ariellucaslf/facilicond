@@ -1,6 +1,6 @@
 import { ArrowRight, Calculator, Check } from "lucide-react";
 import { HeroStage } from "@/components/mockups/HeroStage";
-import { formatBRL, PRICING, WEB_URL } from "@/lib/content";
+import { formatBRL, getSignupCheckoutUrl, PRICING } from "@/lib/content";
 
 export function Hero() {
   return (
@@ -33,10 +33,10 @@ export function Hero() {
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href={WEB_URL}
+              href={getSignupCheckoutUrl()}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-primary px-7 py-4 text-base font-semibold text-white shadow-[0_18px_38px_-16px_rgba(33,84,214,0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-brand-primary-dark"
             >
-              Testar {PRICING.trialDays} dias grátis
+              Contratar agora
               <ArrowRight className="size-4" />
             </a>
             <a

@@ -1,18 +1,18 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { ArrowRight, Check, Mail, Minus, Plus } from "lucide-react";
+import { ArrowRight, Check, Lock, Mail } from "lucide-react";
 import {
   calculateMonthlyPrice,
   CONTACT_EMAIL,
   formatBRL,
+  getSignupCheckoutUrl,
   PRICING,
-  WEB_URL,
 } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 const UNIT_PRESETS = [
-  { label: "Até 40 unid.", units: 32 },
+  { label: "Até 44 unid.", units: 44 },
   { label: "64 unid.", units: 64 },
   { label: "120 unid.", units: 120 },
   { label: "200 unid.", units: 200 },
@@ -32,8 +32,7 @@ const INCLUDED = [
 ];
 
 export function Plans() {
-  const [units, setUnits] = useState(40);
-  const [employees, setEmployees] = useState(0);
+  const [units, setUnits] = useState(44);
 
   const minUnits = 10;
   const maxUnits = 240;
@@ -41,8 +40,7 @@ export function Plans() {
 
   const baseAmount =
     units <= PRICING.baseUnits ? PRICING.basePrice : units * PRICING.perUnit;
-  const timeclockAmount = employees * PRICING.perEmployeeTimeclock;
-  const total = calculateMonthlyPrice(units, timeclockEmployeesSafe(employees));
+  const total = calculateMonthlyPrice(units, 0);
   const perUnit = total / Math.max(units, 1);
 
   return (
@@ -78,7 +76,7 @@ export function Plans() {
             <div className="mt-4 flex flex-wrap gap-2">
               {UNIT_PRESETS.map((preset) => {
                 const isActive =
-                  preset.units === 32
+                  preset.units === PRICING.baseUnits
                     ? units <= PRICING.baseUnits
                     : units === preset.units;
                 return (
@@ -122,47 +120,31 @@ export function Plans() {
               </div>
             </div>
 
-            {/* Add-on opcional: Ponto Eletrônico */}
+            {/* Add-on opcional: Ponto Eletrônico (temporariamente indisponível para contratação) */}
             <div className="mt-8 border-t border-ink/10 pt-7">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-dashed border-ink/15 bg-paper/50 p-4 sm:flex-row sm:items-center">
                 <div>
-                  <p className="font-display text-lg font-semibold text-ink">
-                    2. Ponto eletrônico no totem{" "}
-                    <span className="font-mono text-xs font-normal text-ink-soft">
-                      (opcional)
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-display text-base font-semibold text-ink">
+                      2. Ponto eletrônico no totem
+                    </p>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-800">
+                      <Lock className="size-3" />
+                      Indisponível no momento
                     </span>
-                  </p>
+                  </div>
                   <p className="mt-1 text-sm text-ink-soft">
                     Selfie + PIN, espelho mensal em PDF e exportação AFD ·{" "}
                     <strong className="font-semibold text-ink">
                       {formatBRL(PRICING.perEmployeeTimeclock)}/mês
                     </strong>{" "}
-                    por colaborador.
+                    por colaborador (contratação liberada em breve).
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-3 self-start rounded-2xl border border-ink/12 bg-[#fbfaf7] p-1.5 sm:self-center">
-                  <button
-                    type="button"
-                    aria-label="Remover colaborador"
-                    onClick={() => setEmployees((c) => Math.max(0, c - 1))}
-                    disabled={employees === 0}
-                    className="flex size-9 items-center justify-center rounded-xl bg-white text-ink shadow-2xs ring-1 ring-ink/8 transition-opacity disabled:opacity-35 cursor-pointer"
-                  >
-                    <Minus className="size-4" />
-                  </button>
-                  <span className="min-w-[4.5rem] text-center font-mono text-sm font-bold text-ink">
-                    {employees} colab.
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Adicionar colaborador"
-                    onClick={() => setEmployees((c) => Math.min(30, c + 1))}
-                    className="flex size-9 items-center justify-center rounded-xl bg-navy text-white transition-colors hover:bg-brand-primary cursor-pointer"
-                  >
-                    <Plus className="size-4" />
-                  </button>
-                </div>
+                <span className="self-start rounded-xl border border-ink/10 bg-white px-3.5 py-2 font-mono text-xs font-semibold text-ink-soft sm:self-center shrink-0">
+                  Em breve
+                </span>
               </div>
             </div>
 
@@ -184,10 +166,10 @@ export function Plans() {
 
           {/* Coluna direita: Demonstrativo mensal */}
           <div className="rounded-[1.8rem] bg-navy p-7 text-white shadow-[0_30px_70px_-28px_rgba(6,26,53,0.65)] md:p-8 lg:sticky lg:top-24">
-            <div className="flex items-center justify-between">
-              <span className="tag text-brand-mint">Investimento estimado</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="tag text-brand-mint">Investimento mensal</span>
               <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-[11px] font-semibold text-white">
-                {PRICING.trialDays} dias grátis
+                Liberação automática
               </span>
             </div>
 
@@ -216,23 +198,18 @@ export function Plans() {
                   {formatBRL(baseAmount)}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-white/80">
-                <span>
-                  Ponto eletrônico ({employees}{" "}
-                  {employees === 1 ? "colaborador" : "colaboradores"})
-                </span>
-                <span className="font-mono font-semibold text-white">
-                  {employees > 0 ? `+ ${formatBRL(timeclockAmount)}` : "R$ 0,00"}
-                </span>
+              <div className="flex items-center justify-between text-white/55">
+                <span>Ponto eletrônico (em breve)</span>
+                <span className="font-mono text-xs font-semibold">Indisponível</span>
               </div>
             </div>
 
             <div className="mt-6 space-y-3">
               <a
-                href={WEB_URL}
+                href={getSignupCheckoutUrl(units)}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-primary px-6 py-4 text-base font-semibold text-white transition-all duration-200 hover:bg-brand-primary-light"
               >
-                Iniciar {PRICING.trialDays} dias de teste
+                Contratar agora
                 <ArrowRight className="size-4" />
               </a>
               <a
@@ -247,16 +224,12 @@ export function Plans() {
             </div>
 
             <p className="mt-5 text-center text-xs leading-relaxed text-white/55">
-              Sem taxa de implantação obrigatória. Condomínios de grande porte ou
-              operações com vários CNPJ contam com condições comerciais sob medida.
+              Pagamento à vista via PIX, Boleto ou Cartão pelo Asaas. Ciclo cheio de
+              30 dias contados a partir da confirmação do pagamento, sem taxa de implantação.
             </p>
           </div>
         </div>
       </div>
     </section>
   );
-}
-
-function timeclockEmployeesSafe(n: number): number {
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
 }
