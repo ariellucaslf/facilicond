@@ -6,22 +6,32 @@
  * confirme que a rota/tela existe — nada de promessa de slide.
  */
 
-export const WEB_URL = "https://web.facilicond.online";
+export const WEB_URL =
+  process.env.NEXT_PUBLIC_WEB_URL?.replace(/\/$/, "") || "https://web.facilicond.online";
 export const CONTACT_EMAIL = "contato@facilicond.com.br";
 
-/* ---------------- Preço (facili-api/src/services/billing.service.ts) ---------------- */
+export function getSignupCheckoutUrl(units?: number): string {
+  const safeUnits =
+    typeof units === "number" && Number.isFinite(units) && units >= 1
+      ? Math.floor(units)
+      : null;
+  return safeUnits ? `${WEB_URL}/contratar?units=${safeUnits}` : `${WEB_URL}/contratar`;
+}
+
+/* ---------------- Preço (facili-api/src/services/saas-pricing.service.ts) ---------------- */
 
 export const PRICING = {
-  baseUnits: 40,
+  baseUnits: 44,
   basePrice: 109.99,
-  perUnit: 3.1,
+  perUnit: 2.5,
   perEmployeeTimeclock: 10,
-  trialDays: 7,
+  timeclockAvailable: false,
 } as const;
 
 export function calculateMonthlyPrice(units: number, timeclockEmployees: number): number {
   const base = units <= PRICING.baseUnits ? PRICING.basePrice : units * PRICING.perUnit;
-  return base + timeclockEmployees * PRICING.perEmployeeTimeclock;
+  const effectiveTimeclock = PRICING.timeclockAvailable ? timeclockEmployees : 0;
+  return base + effectiveTimeclock * PRICING.perEmployeeTimeclock;
 }
 
 export function formatBRL(value: number): string {
@@ -211,11 +221,11 @@ export interface FaqItem {
 export const FAQ_ITEMS: FaqItem[] = [
   {
     q: "Quanto custa?",
-    a: "Até 40 unidades, R$ 109,99 por mês. Acima disso, R$ 3,10 por unidade. O ponto eletrônico é opcional: R$ 10,00 por colaborador. Condomínios maiores podem ter valor negociado.",
+    a: "Até 44 unidades, valor fixo mínimo de R$ 109,99 por mês. Acima de 44 unidades, R$ 2,50 por unidade. O módulo opcional de ponto eletrônico (R$ 10,00 por colaborador) estará disponível em breve. Condomínios maiores podem ter valor negociado.",
   },
   {
-    q: "Dá para testar antes de contratar?",
-    a: "Sim. São 7 dias de teste com o sistema completo, para o síndico ver o painel da administração, o portal do morador e o totem funcionando com os dados do próprio prédio.",
+    q: "Como funciona a contratação e liberação do acesso?",
+    a: "A contratação é feita online em poucos minutos: você informa os dados do condomínio e do síndico, realiza o pagamento à vista via PIX, Boleto ou Cartão pelo checkout seguro Asaas e o acesso é liberado automaticamente com 30 dias completos a partir da confirmação.",
   },
   {
     q: "Preciso comprar equipamento para a portaria?",
